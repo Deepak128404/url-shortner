@@ -6,3 +6,8 @@ export const signupPostRequestBodySchema = z.object({
     email: z.string().email().max(255),
     password: z.string() // add regex later-on
 })
+
+export const loginPostRequestBodySchema = z.object({
+    email: z.string().email().max(255),
+    password: z.string() 
+})
