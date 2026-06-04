@@ -7,4 +7,6 @@ const router = Router()
 
 router.post('/shorten', authorize, isLoggedIn, urlControllers.createShortenUrl)
 
+// since it's a dynamic route it needs to be at last same in the index file
+router.get('/:shortCode', urlControllers.redirectUserToTarget)
 export default router

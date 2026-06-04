@@ -1,14 +1,13 @@
 import { createShortenUrlPostRequestBodySchema } from "../validations/url.validation.js"
-import { db } from "../db/db.js"
-import { urlsTable } from "../models/index.js"
+import { createUrl, getTargetUrlByShortCode  } from "../services/url.service.js"
 import { nanoid } from "nanoid"
+import { error, log } from "node:console"
 
 const createShortenUrl = async (req, res) => {
-    // assuming that i have logged in middleare
 
     const userId = req.user.id    
 
-    console.log(`i'm inside the controller ${userId }`)
+    // console.log(`i'm inside the controller ${userId }`)
     const validationResult = await createShortenUrlPostRequestBodySchema.safeParseAsync(req.body)
 
     if(!validationResult.success)
@@ -18,20 +17,25 @@ const createShortenUrl = async (req, res) => {
 
     const shortCode =  code ?? nanoid(6)
     
-    const [result] = await db.insert(urlsTable).values({
-        shortCode,
-        target: url,
-        userId,
-    }).returning({
-        urlId: urlsTable.id,
-        shortCode: urlsTable.shortCode,
-        url: urlsTable.target,
-        userId: urlsTable.userId
-    })
-
+    const result = await createUrl(shortCode, url, userId)
     return res.status(201).send( result ) // todo lateron
 }
 
+const redirectUserToTarget = async (req, res) => {
+    const { shortCode } = req.params
+
+    // console.log(shortCode);
+    
+    const {targetUrl} = await getTargetUrlByShortCode(shortCode)
+    // console.log(targetUrl)
+
+    if(!targetUrl) 
+        return res.status(404).send({error: {message: "target url not found"}})
+
+    return res.status(301).redirect(targetUrl)
+} 
+
 export default {
-    createShortenUrl
+    createShortenUrl,
+    redirectUserToTarget
 }

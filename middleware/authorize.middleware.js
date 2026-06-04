@@ -9,9 +9,9 @@ import { verifyToken } from '../utils/jwt.js'
 
 
 export async function authorize(req, res, next) {
-
+    
     const authHeader = req.headers['authorization']
-
+    
     if(!authHeader.startsWith("Bearer"))
         return res.status(400).send({error: {message: "invalid header"}})
 
