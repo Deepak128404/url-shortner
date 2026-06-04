@@ -17,12 +17,15 @@ export async function authorize(req, res, next) {
 
     const token = authHeader.split(' ')[1]
 
-    const {payload} = verifyToken(token)
-
-    if(!payload)
+    const { id } = await verifyToken(token)
+    // console.log(id)
+    if(!id)
         return res.status(401).send({error: {message: "invalid token"}})
 
-    const [user] = await getUserById(payload.id)
+    const user = await getUserById(id)
+
+    // console.log(user);
+    
 
     if(!user)
         return res.status(400).send({error:{message: "invalid token"}})

@@ -22,7 +22,7 @@ export async function getUserById(id) {
         id: userTable.id,
         firstName: userTable.firstName,
         lastName: userTable.lastName,
-        email: userTable.lastName
+        email: userTable.email
         })
     .from(userTable)
     .where(eq(userTable.id, id))
