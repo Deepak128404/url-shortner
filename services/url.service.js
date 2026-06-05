@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm"
 import { db } from "../db/db.js"
 import { urlsTable, userTable } from "../models/index.js"
+import { success } from "zod"
 
 
 export async function createUrl(shortCode, target, userId) {
@@ -39,4 +40,19 @@ export async function deleteCodeByUserId(shortCode, userId){
     )).returning({id: urlsTable.id})
 
     return deleteResult
+}
+
+export async function updateUrlsByUserId(data, userId){
+    // console.log(`calling updateUrl with:`, data)
+    const dbData = {
+        ...(data.url && { target: data.url }),
+        ...(data.code && { shortCode: data.code }),
+    }
+
+   try {
+     await db.update(urlsTable).set(dbData).where(eq(urlsTable.userId, userId))
+     return {success: true}
+   } catch (error) {
+        return {success: false, error: error.message}
+   }
 }

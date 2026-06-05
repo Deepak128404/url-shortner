@@ -1,7 +1,8 @@
-import { createShortenUrlPostRequestBodySchema } from "../validations/url.validation.js"
-import { createUrl, getTargetUrlByShortCode, getAllUrlsByUser, deleteCodeByUserId  } from "../services/url.service.js"
+import { createShortenUrlPostRequestBodySchema, updateShortenUrlPatchRequestBodySchema } from "../validations/url.validation.js"
+import { createUrl, getTargetUrlByShortCode, getAllUrlsByUser, deleteCodeByUserId, updateUrlsByUserId  } from "../services/url.service.js"
 import { nanoid } from "nanoid"
 import { error } from "node:console"
+import { ur } from "zod/locales"
 
 const createShortenUrl = async (req, res) => {
 
@@ -56,9 +57,32 @@ const deleteUrl = async(req, res) => {
         message: "url deleted successfully"
     })
 }
+
+const updateUrl = async(req, res) => {
+    // console.log(req.body)
+    const userId = req.user.id
+    const validationResult = await updateShortenUrlPatchRequestBodySchema.safeParseAsync(req.body)
+    if (!validationResult.success) 
+        return res.status(400).json({ error: 
+        {
+            message: validationResult.error.issues,
+        },
+    });
+    
+    const  {code, url} = validationResult.data
+    
+    const result = await updateUrlsByUserId({code, url}, userId)
+    if(!result.success)
+        return res.status(404).send({error: {message: "not found"}})
+
+    return res.status(200).send({success: true})
+}
+
+
 export default {
     createShortenUrl,
     redirectUserToTarget,
     userUrls,
-    deleteUrl
+    deleteUrl,
+    updateUrl
 }
