@@ -1,7 +1,6 @@
 import { createShortenUrlPostRequestBodySchema } from "../validations/url.validation.js"
-import { createUrl, getTargetUrlByShortCode  } from "../services/url.service.js"
+import { createUrl, getTargetUrlByShortCode, getAllUrlsByUser  } from "../services/url.service.js"
 import { nanoid } from "nanoid"
-import { error, log } from "node:console"
 
 const createShortenUrl = async (req, res) => {
 
@@ -35,7 +34,16 @@ const redirectUserToTarget = async (req, res) => {
     return res.status(301).redirect(targetUrl)
 } 
 
+const userUrls = async (req, res) => {
+    const {id} = req.user
+
+    const allUrls = await getAllUrlsByUser(id)
+    
+    res.status(200).send(allUrls)
+} 
+
 export default {
     createShortenUrl,
-    redirectUserToTarget
+    redirectUserToTarget,
+    userUrls
 }

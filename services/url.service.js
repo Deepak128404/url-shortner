@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm"
 import { db } from "../db/db.js"
-import { urlsTable } from "../models/index.js"
+import { urlsTable, userTable } from "../models/index.js"
 
 
 export async function createUrl(shortCode, target, userId) {
@@ -24,4 +24,10 @@ export async function getTargetUrlByShortCode(shortCode) {
         targetUrl: urlsTable.target
     }).from(urlsTable).where(eq(urlsTable.shortCode, shortCode))
     return result
+}
+
+export async function getAllUrlsByUser(userId) {
+    // select url from urlTable where userId = userId
+    const allUrls = await db.select().from(urlsTable).where(eq(urlsTable.userId, userId))
+    return allUrls
 }
