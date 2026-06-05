@@ -10,4 +10,5 @@ router.post('/shorten', authorize, isLoggedIn, urlControllers.createShortenUrl)
 router.get('/urls', authorize, isLoggedIn, urlControllers.userUrls )
 // since it's a dynamic route it needs to be at last same in the index file
 router.get('/:shortCode', urlControllers.redirectUserToTarget)
+router.delete('/:shortCode', authorize, isLoggedIn, urlControllers.deleteUrl)
 export default router

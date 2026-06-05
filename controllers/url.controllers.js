@@ -1,6 +1,7 @@
 import { createShortenUrlPostRequestBodySchema } from "../validations/url.validation.js"
-import { createUrl, getTargetUrlByShortCode, getAllUrlsByUser  } from "../services/url.service.js"
+import { createUrl, getTargetUrlByShortCode, getAllUrlsByUser, deleteCodeByUserId  } from "../services/url.service.js"
 import { nanoid } from "nanoid"
+import { error } from "node:console"
 
 const createShortenUrl = async (req, res) => {
 
@@ -38,12 +39,26 @@ const userUrls = async (req, res) => {
     const {id} = req.user
 
     const allUrls = await getAllUrlsByUser(id)
-    
+
     res.status(200).send(allUrls)
 } 
 
+const deleteUrl = async(req, res) => {
+    const { shortCode } = req.params
+    const {id} = req.user
+    console.log(shortCode)
+    const deleteId = await deleteCodeByUserId(shortCode, id)
+
+    if(deleteId.length === 0)
+        return res.status(404).send({error: {message: "url not found"}})
+
+    return res.status(201).send({success: true,
+        message: "url deleted successfully"
+    })
+}
 export default {
     createShortenUrl,
     redirectUserToTarget,
-    userUrls
+    userUrls,
+    deleteUrl
 }
