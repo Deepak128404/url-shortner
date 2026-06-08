@@ -18,7 +18,11 @@ const createShortenUrl = async (req, res) => {
 
     const shortCode =  code ?? nanoid(6)
     
-    const result = await createUrl(shortCode, url, userId)
+    try {
+        const result = await createUrl(shortCode, url, userId)
+    } catch (error) {
+        console.error('failed to create url', error)
+    }
     return res.status(201).send( result ) // todo lateron
 }
 
@@ -27,7 +31,11 @@ const redirectUserToTarget = async (req, res) => {
 
     // console.log(shortCode);
     
-    const {targetUrl} = await getTargetUrlByShortCode(shortCode)
+   try {
+     const {targetUrl} = await getTargetUrlByShortCode(shortCode)
+   } catch (error) {
+        console.error('failed to fetch targeturl', error)
+   }
     // console.log(targetUrl)
 
     if(!targetUrl) 
@@ -39,7 +47,11 @@ const redirectUserToTarget = async (req, res) => {
 const userUrls = async (req, res) => {
     const {id} = req.user
 
-    const allUrls = await getAllUrlsByUser(id)
+    try {
+        const allUrls = await getAllUrlsByUser(id)
+    } catch (error) {
+        console.error('failed to get url by userid', error)
+    }
 
     res.status(200).send(allUrls)
 } 
@@ -47,8 +59,12 @@ const userUrls = async (req, res) => {
 const deleteUrl = async(req, res) => {
     const { shortCode } = req.params
     const {id} = req.user
-    console.log(shortCode)
-    const deleteId = await deleteCodeByUserId(shortCode, id)
+    // console.log(shortCode)
+    try {
+        const deleteId = await deleteCodeByUserId(shortCode, id)
+    } catch (error) {
+        console.error("failed to delete user", error)
+    }
 
     if(deleteId.length === 0)
         return res.status(404).send({error: {message: "url not found"}})
@@ -65,13 +81,17 @@ const updateUrl = async(req, res) => {
     if (!validationResult.success) 
         return res.status(400).json({ error: 
         {
-            message: validationResult.error.issues,
+            message: validationResult.error.format(),
         },
     });
     
     const  {code, url} = validationResult.data
     
-    const result = await updateUrlsByUserId({code, url}, userId)
+   try {
+     const result = await updateUrlsByUserId({code, url}, userId)
+   } catch (error) {
+        console.error('failed to update user',error)
+   }
     if(!result.success)
         return res.status(404).send({error: {message: "not found"}})
 

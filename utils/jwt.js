@@ -7,10 +7,8 @@ export function createToken(payload) {
 }
 
 export async function verifyToken(token){
-   try {
+  
     const payload =  jwt.verify(token, process.env.JWT_SECRET)
     return payload
-   } catch (error) {
-    return null
-   }
+
 }
